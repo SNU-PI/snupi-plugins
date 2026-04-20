@@ -1,0 +1,12 @@
+.omx
+.vscode
+.venv
+.pytest_cache
+__pycache__/
+**/__pycache__/
+*.csv
+.playwright-cli
+*.pyc
+output/
+.DS_Store
+.omx/
