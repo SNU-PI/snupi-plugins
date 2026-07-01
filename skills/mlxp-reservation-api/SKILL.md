@@ -28,12 +28,13 @@ Use the authenticated SNUPI MLXP reservation API directly.
 | Project | Namespace | Board shape | Intended use |
 | --- | --- | --- | --- |
 | `production` | `p-production` | 6 H200 nodes x 8 GPUs = 48 GPUs | Production-scale interactive shell/Jupyter and training/evaluation work |
-| `debug` | `p-debug` | 4 logical groups x 2 GPUs on one debug node | Debugging, package checks, data checks, short tests |
+| `debug` | `p-debug` | 1 H200 node x 8 GPUs = 8 GPUs | Debugging, package checks, data checks, short tests |
 
 Scheduling and storage policy still hold:
 
 - Production reservations must stay within one node.
-- Debug reservations must use the member's fixed `debug_group_id` as `node_id`.
+- Debug reservations use the single `debug` node and may select any free GPU indices `0..7`.
+- Debug reservation admission enforces the authenticated member's `debug_gpu_quota` concurrent GPU cap, normally `2` GPUs.
 - DDN is persistent storage; NVMe is volatile node-local scratch/cache.
 - Managed reservation shells attach as `root` under `/root` and usually provide `~/work`, `~/ddn`, and `~/nvme` shortcuts.
 
@@ -68,7 +69,7 @@ Collect or infer these before creating a reservation:
   - preferred: `api_token`
   - optional interactive/script bootstrap: `login` + `password` with cookie jar
 - `project_id`: `production` or `debug`
-- `node_id`: production node such as `1`; debug group such as `a`
+- `node_id`: production node such as `1`; for debug use `debug`
 - GPU selection: `gpu_start` + `gpu_count`, or explicit `gpu_indices`
 - `start_at` and `end_at` ISO timestamps with timezone, aligned to the board slot size
 - `purpose`
@@ -83,6 +84,8 @@ Use `POST /api/me/requests` rather than board payload hacks when the user needs:
 - more production GPU quota (`gpu_quota_increase`)
 - reviewed extra DDN (`extra_ddn`)
 
+Debug quota is not connected to the request flow. Do not create production quota requests to increase debug capacity.
+
 ## Guardrails
 
 - Never call `/api/admin/...` for normal member workflows.
@@ -90,7 +93,8 @@ Use `POST /api/me/requests` rather than board payload hacks when the user needs:
 - Never use both `managed_image_key` and `image_path`.
 - Never set `registry_profile_key` without explicit `image_path`.
 - Never set `command` or `args` without explicit `image_path`.
-- For `debug`, `node_id` must match the authenticated member's `debug_group_id`.
+- For `debug`, use `node_id: "debug"` and choose only free GPU indices from `0..7`.
+- For `debug`, overlapping reservations for the same member must not exceed the member's `debug_gpu_quota`; quota changes, overrides, grants, and GPU-hours budgets do not apply.
 - For `production`, reservations must stay within one node and may still be rejected with `409` if they exceed quota or conflict.
 - If `GET /api/auth/me` says `requires_password_change=true`, stop normal board/API work and direct the user to rotate the password first.
 
@@ -177,7 +181,7 @@ curl -sS -X POST "$base_url/api/projects/$project_id/reservations" \
   -d @payload.json
 ```
 
-7. Report `reservation_id`, project, node/group, GPUs, time range, status, image contract, and how to inspect or cancel it.
+7. Report `reservation_id`, project, node, GPUs, time range, status, image contract, and how to inspect or cancel it.
 
 ## Workflow: create a reviewed member request
 
@@ -250,11 +254,11 @@ Use this for:
 
 ## Error handling
 
-- `400`: validation problem such as bad image combination, invalid node/group, non-aligned time, or password-change validation.
+- `400`: validation problem such as bad image combination, invalid node, non-aligned time, or password-change validation.
 - `401`: missing or invalid session/token.
 - `403`: password change required, non-owner trying to cancel, or non-admin using admin routes.
 - `404`: reservation/token/member-scoped resource not found.
-- `409`: selected GPUs already reserved or production quota exceeded.
+- `409`: selected GPUs already reserved, production quota exceeded, or debug concurrent GPU cap exceeded.
 - `410`: retired legacy behavior such as shared admin unlock.
 - `422`: malformed JSON shape or wrong field type.
 
