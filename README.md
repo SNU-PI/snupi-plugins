@@ -6,7 +6,7 @@ Agent skills are folders of instructions, scripts, references, and assets that A
 
 | Skill | Purpose |
 | --- | --- |
-| `mlxp-reservation-api` | Reserve, cancel, inspect, and plan SNUPI MLXP GPU reservations through the public reservation API. |
+| `mlxp-reservation-api` | Install an immutable bootstrap that securely refreshes the current SNUPI MLXP reservation API instructions on every use. |
 | `snupi-presentation-slides-en` | Generate English SNUPI Lab research presentation decks with the lab HTML slide template and `slides-grab` workflow. |
 | `snupi-presentation-slides-ko` | Generate Korean SNUPI Lab research presentation decks with the lab HTML slide template and `slides-grab` workflow. |
 
@@ -15,12 +15,30 @@ Agent skills are folders of instructions, scripts, references, and assets that A
 Use Codex's `$skill-installer` with the GitHub directory URL for the skill you want to install:
 
 ```text
-$skill-installer install https://github.com/SNU-PI/snupi-skills/tree/main/skills/mlxp-reservation-api
+$skill-installer install https://github.com/SNU-PI/snupi-skills/tree/mlxp-reservation-api-bootstrap-v1.0.0/skills/mlxp-reservation-api
 $skill-installer install https://github.com/SNU-PI/snupi-skills/tree/main/skills/snupi-presentation-slides-en
 $skill-installer install https://github.com/SNU-PI/snupi-skills/tree/main/skills/snupi-presentation-slides-ko
 ```
 
 After installing a skill, restart Codex/Claude/Opencode so the new skill metadata is loaded.
+
+### MLXP reservation skill updates
+
+`mlxp-reservation-api` is installed only once. Its local `SKILL.md` records the
+bootstrap version and runs the bundled `scripts/refresh.py` before each use. The
+helper checks the lab-managed HTTPS version manifest, verifies the canonical
+skill with SHA-256, and stores versioned instructions under
+`~/.cache/snupi-skills/mlxp-reservation-api` (or `$XDG_CACHE_HOME`).
+
+API changes are published by the reservation service at:
+
+```text
+https://mlxp.snupi-infra.snu.ac.kr:8443/skills/mlxp-reservation-api/version.json
+```
+
+Members do not need to copy a new `SKILL.md` for normal API instruction updates.
+Reinstallation is required only when the manifest reports that the installed
+bootstrap version is too old.
 
 ## Example usage
 

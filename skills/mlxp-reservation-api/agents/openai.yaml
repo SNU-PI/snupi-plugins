@@ -1,4 +1,4 @@
 interface:
   display_name: "MLXP Reservation API"
-  short_description: "Book GPUs through the public API"
-  default_prompt: "Use $mlxp-reservation-api to reserve GPUs through the SNUPI MLXP public reservation API."
+  short_description: "Auto-refresh and use the MLXP reservation API"
+  default_prompt: "Use $mlxp-reservation-api to refresh the canonical instructions and reserve GPUs through the SNUPI MLXP HTTPS API."
