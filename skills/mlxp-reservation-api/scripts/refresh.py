@@ -5,23 +5,30 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import re
+import ssl
 import sys
 import tempfile
+import time
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 
 SKILL_NAME = "mlxp-reservation-api"
-META_VERSION = "1.0.0"
+META_VERSION = "1.0.1"
 SERVICE_BASE_URL = "https://mlxp.snupi-infra.snu.ac.kr:8443"
 MANIFEST_URL = f"{SERVICE_BASE_URL}/skills/{SKILL_NAME}/version.json"
 MAX_RESPONSE_BYTES = 1024 * 1024
+MAX_FETCH_ATTEMPTS = 3
+RETRY_BACKOFF_SECONDS = (0.5, 1.5)
+MAX_RETRY_JITTER_SECONDS = 0.25
+RETRYABLE_HTTP_STATUS_CODES = frozenset({502, 503, 504})
 _SEMVER = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _NETWORK_ERRORS = (URLError, TimeoutError, OSError)
@@ -31,18 +38,35 @@ class RefreshError(RuntimeError):
     pass
 
 
+class RetryExhausted(RefreshError):
+    def __init__(self, *, attempts: int, reason: str) -> None:
+        super().__init__(f"canonical skill request failed after {attempts} attempts: {reason}")
+        self.attempts = attempts
+        self.reason = reason
+
+
 def refresh_skill(
     *,
     cache_root: Path | None = None,
     fetcher: Callable[[str], bytes] | None = None,
+    sleeper: Callable[[float], None] = time.sleep,
+    jitter: Callable[[], float] | None = None,
 ) -> dict[str, Any]:
     root = cache_root or _default_cache_root()
     fetch = fetcher or _fetch_url
+    retry_jitter = jitter or _retry_jitter
+    attempts = {"manifest": 0, "skill": 0}
 
     try:
-        manifest_bytes = fetch(MANIFEST_URL)
-    except _NETWORK_ERRORS as exc:
-        return _load_offline_cache(root, reason=str(exc))
+        manifest_bytes, attempts["manifest"] = _fetch_with_retry(
+            MANIFEST_URL,
+            fetcher=fetch,
+            sleeper=sleeper,
+            jitter=retry_jitter,
+        )
+    except RetryExhausted as exc:
+        attempts["manifest"] = exc.attempts
+        return _load_offline_cache(root, reason=exc.reason, attempts=attempts)
 
     manifest = _parse_manifest(manifest_bytes)
     _validate_manifest(manifest)
@@ -53,9 +77,15 @@ def refresh_skill(
 
     if not _matches_sha256(skill_path, sha256):
         try:
-            content = fetch(str(manifest["skill_url"]))
-        except _NETWORK_ERRORS as exc:
-            return _load_offline_cache(root, reason=str(exc))
+            content, attempts["skill"] = _fetch_with_retry(
+                str(manifest["skill_url"]),
+                fetcher=fetch,
+                sleeper=sleeper,
+                jitter=retry_jitter,
+            )
+        except RetryExhausted as exc:
+            attempts["skill"] = exc.attempts
+            return _load_offline_cache(root, reason=exc.reason, attempts=attempts)
         _validate_skill_content(content)
         actual_sha256 = hashlib.sha256(content).hexdigest()
         if actual_sha256 != sha256:
@@ -71,7 +101,49 @@ def refresh_skill(
         "skill_path": str(skill_path),
     }
     _atomic_write(root / "current.json", json.dumps(state, indent=2, sort_keys=True).encode() + b"\n")
-    return _result(state, updated=updated, offline=False)
+    return _result(
+        state,
+        updated=updated,
+        offline=False,
+        attempts=attempts,
+        offline_reason=None,
+    )
+
+
+def _fetch_with_retry(
+    url: str,
+    *,
+    fetcher: Callable[[str], bytes],
+    sleeper: Callable[[float], None],
+    jitter: Callable[[], float],
+) -> tuple[bytes, int]:
+    for attempt in range(1, MAX_FETCH_ATTEMPTS + 1):
+        try:
+            return fetcher(url), attempt
+        except HTTPError as exc:
+            reason = f"HTTP {exc.code}: {exc.reason}"
+            if exc.code not in RETRYABLE_HTTP_STATUS_CODES:
+                raise RefreshError(f"canonical skill request failed: {reason}") from exc
+        except _NETWORK_ERRORS as exc:
+            reason = str(exc) or type(exc).__name__
+            if not _is_retryable_network_error(exc):
+                raise RefreshError(f"canonical skill request failed: {reason}") from exc
+
+        if attempt == MAX_FETCH_ATTEMPTS:
+            raise RetryExhausted(attempts=attempt, reason=reason)
+        delay = RETRY_BACKOFF_SECONDS[attempt - 1] + max(0.0, float(jitter()))
+        sleeper(delay)
+
+    raise AssertionError("unreachable")
+
+
+def _is_retryable_network_error(exc: BaseException) -> bool:
+    reason = exc.reason if isinstance(exc, URLError) else exc
+    return not isinstance(reason, (ssl.CertificateError, ssl.SSLCertVerificationError))
+
+
+def _retry_jitter() -> float:
+    return random.uniform(0.0, MAX_RETRY_JITTER_SECONDS)
 
 
 def _default_cache_root() -> Path:
@@ -160,7 +232,12 @@ def _validate_skill_content(content: bytes) -> None:
         raise RefreshError("canonical skill is missing the expected frontmatter")
 
 
-def _load_offline_cache(root: Path, *, reason: str) -> dict[str, Any]:
+def _load_offline_cache(
+    root: Path,
+    *,
+    reason: str,
+    attempts: dict[str, int],
+) -> dict[str, Any]:
     state_path = root / "current.json"
     try:
         state = _parse_manifest(state_path.read_bytes())
@@ -173,11 +250,19 @@ def _load_offline_cache(root: Path, *, reason: str) -> dict[str, Any]:
             f"canonical skill service is unavailable and no verified cache exists: {reason}"
         ) from exc
     print(
-        f"warning: canonical skill service unavailable; using verified cached version {state['version']}",
+        "warning: canonical skill service unavailable after "
+        f"{sum(attempts.values())} request attempts ({reason}); "
+        f"using verified cached version {state['version']}",
         file=sys.stderr,
     )
     state = {**state, "skill_path": str(skill_path)}
-    return _result(state, updated=False, offline=True)
+    return _result(
+        state,
+        updated=False,
+        offline=True,
+        attempts=attempts,
+        offline_reason=reason,
+    )
 
 
 def _matches_sha256(path: Path, expected: str) -> bool:
@@ -214,9 +299,18 @@ def _semver_tuple(value: str) -> tuple[int, int, int]:
     return int(major), int(minor), int(patch)
 
 
-def _result(state: dict[str, Any], *, updated: bool, offline: bool) -> dict[str, Any]:
+def _result(
+    state: dict[str, Any],
+    *,
+    updated: bool,
+    offline: bool,
+    attempts: dict[str, int],
+    offline_reason: str | None,
+) -> dict[str, Any]:
     return {
+        "attempts": attempts,
         "name": SKILL_NAME,
+        "offline_reason": offline_reason,
         "version": str(state["version"]),
         "sha256": str(state["sha256"]),
         "skill_path": str(state["skill_path"]),

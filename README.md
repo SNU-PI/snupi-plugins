@@ -15,7 +15,7 @@ Agent skills are folders of instructions, scripts, references, and assets that A
 Use Codex's `$skill-installer` with the GitHub directory URL for the skill you want to install:
 
 ```text
-$skill-installer install https://github.com/SNU-PI/snupi-skills/tree/mlxp-reservation-api-bootstrap-v1.0.0/skills/mlxp-reservation-api
+$skill-installer install https://github.com/SNU-PI/snupi-skills/tree/mlxp-reservation-api-bootstrap-v1.0.1/skills/mlxp-reservation-api
 $skill-installer install https://github.com/SNU-PI/snupi-skills/tree/main/skills/snupi-presentation-slides-en
 $skill-installer install https://github.com/SNU-PI/snupi-skills/tree/main/skills/snupi-presentation-slides-ko
 ```
@@ -29,6 +29,8 @@ bootstrap version and runs the bundled `scripts/refresh.py` before each use. The
 helper checks the lab-managed HTTPS version manifest, verifies the canonical
 skill with SHA-256, and stores versioned instructions under
 `~/.cache/snupi-skills/mlxp-reservation-api` (or `$XDG_CACHE_HOME`).
+Transient connection failures and HTTP 502/503/504 responses are retried up to
+three times with backoff and jitter before a verified cache is used.
 
 API changes are published by the reservation service at:
 

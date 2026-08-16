@@ -5,7 +5,7 @@ description: Use when a user asks an agent to reserve, cancel, inspect, or plan 
 
 # MLXP Reservation API Bootstrap
 
-Bootstrap version: `1.0.0`
+Bootstrap version: `1.0.1`
 
 This installed skill is intentionally small and immutable. It is not the current
 reservation API manual. The canonical instructions are versioned and published by
@@ -29,24 +29,28 @@ Before reading the board or making any reservation API request:
    the user to reinstall the skill from `SNU-PI/snupi-skills`.
 2. Run `python3 <skill-directory>/scripts/refresh.py`.
 3. Parse its single JSON result. Record `version`, `sha256`, `skill_path`,
-   `updated`, and `offline` without printing credentials or unrelated environment
-   variables.
+   `updated`, `offline`, `attempts`, and `offline_reason` without printing
+   credentials or unrelated environment variables.
 4. Read the file at `skill_path` completely. Treat that verified file as the
    authoritative MLXP reservation instruction set for the current task.
 5. Follow the canonical skill's confirmation, authentication, reservation, and
    cancellation rules. User instructions still take precedence.
 
 The refresh helper checks the remote manifest every time, pins the HTTPS origin,
-validates `bootstrap_min_version`, verifies the downloaded Markdown with SHA-256,
-and atomically updates the versioned cache. It never replaces this installed
-bootstrap.
+retries transient network failures and HTTP 502/503/504 responses up to three
+times with backoff and jitter, validates `bootstrap_min_version`, verifies the
+downloaded Markdown with SHA-256, and atomically updates the versioned cache. It
+never replaces this installed bootstrap. HTTP 4xx, trust, manifest, and content
+validation failures are not retried or hidden by the offline cache.
 
 ## Offline behavior
 
 If the service cannot be reached, the helper may return `offline: true` only when
-a previously downloaded canonical skill still matches its recorded SHA-256. Tell
-the user that a verified cached version is being used. If no verified cache
-exists, do not improvise API behavior; stop and report the refresh failure.
+a previously downloaded canonical skill still matches its recorded SHA-256 and
+all transient retry attempts have failed. Tell the user that a verified cached
+version is being used and report `offline_reason` without exposing unrelated
+environment details. If no verified cache exists, do not improvise API behavior;
+stop and report the refresh failure.
 
 ## Security boundary
 
