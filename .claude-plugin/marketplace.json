@@ -1,0 +1,14 @@
+{
+  "name": "snupi-skills",
+  "owner": {
+    "name": "SNUPI Lab"
+  },
+  "description": "SNUPI Lab internal plugin marketplace for official agent skills.",
+  "plugins": [
+    {
+      "name": "snupi-skills",
+      "source": "./",
+      "description": "SNUPI Lab official agent skills: MLXP GPU reservation API bootstrap and research presentation slide generation (EN/KO)."
+    }
+  ]
+}
