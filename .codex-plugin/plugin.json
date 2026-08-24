@@ -1,0 +1,25 @@
+{
+  "name": "snupi-skills",
+  "version": "1.0.0",
+  "description": "SNUPI Lab official agent skills for MLXP GPU reservations and research presentation slides in English and Korean.",
+  "author": {
+    "name": "SNUPI Lab"
+  },
+  "repository": "https://github.com/SNU-PI/snupi-skills",
+  "keywords": [
+    "snupi",
+    "mlxp",
+    "gpu-reservation",
+    "presentation-slides"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SNUPI Skills",
+    "shortDescription": "SNUPI Lab GPU reservation and research slide workflows.",
+    "longDescription": "Official SNUPI Lab workflows for managing MLXP GPU reservations and creating English or Korean research presentation decks.",
+    "developerName": "SNUPI Lab",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Help me use the SNUPI Lab skills for GPU reservations or research presentations."
+  }
+}
