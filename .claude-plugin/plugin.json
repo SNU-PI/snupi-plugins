@@ -1,0 +1,9 @@
+{
+  "name": "snupi-skills",
+  "description": "SNUPI Lab official agent skills: MLXP GPU reservation API bootstrap and research presentation slide generation (EN/KO).",
+  "author": {
+    "name": "SNUPI Lab"
+  },
+  "repository": "https://github.com/SNU-PI/snupi-skills",
+  "keywords": ["snupi", "mlxp", "gpu-reservation", "presentation-slides"]
+}
