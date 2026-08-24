@@ -7,7 +7,10 @@
   "plugins": [
     {
       "name": "snupi-skills",
-      "source": "./",
+      "source": {
+        "source": "github",
+        "repo": "SNU-PI/snupi-skills"
+      },
       "description": "SNUPI Lab official agent skills: MLXP GPU reservation API bootstrap and research presentation slide generation (EN/KO)."
     }
   ]
