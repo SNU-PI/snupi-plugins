@@ -16,14 +16,10 @@ The repository rename preserves the `SNUPI` marketplace and the
 
 ## Choose an installation method
 
-Use one installation method per agent. If you already have the skill,
-skip the second installation.
-
-`snupi-guide` requires SNUPI CLI 1.3.5 or later. Check for an existing copy
-before installing. Version 1.3.5 may have added it automatically to an
-existing `skills` directory, or you may have run `skills sync` explicitly.
-Your copy stays installed and is not automatically changed or removed.
-For a new installation, choose the plugin or the individual skill.
+Choose either the plugin or an individual skill for each agent.
+`snupi-guide` requires SNUPI CLI 1.3.5 or later. If version 1.3.5 added
+the guide at login or you ran `snupi skills sync`, you can keep that copy
+and skip installation. Upgrading the CLI leaves it untouched.
 
 If the skill is missing from the list right after installation, check again
 in a new session.
