@@ -1,0 +1,21 @@
+{
+  "name": "snupi-infra",
+  "description": "Check SNUPI project storage usage, limits and paths before downloading or extracting datasets or starting training.",
+  "author": {
+    "name": "SNUPI Lab"
+  },
+  "repository": "https://github.com/SNU-PI/snupi-plugins",
+  "keywords": [
+    "snupi",
+    "snupi-guide",
+    "storage"
+  ],
+  "version": "1.0.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SNUPI Infrastructure",
+    "shortDescription": "Check project storage before moving data or training.",
+    "developerName": "SNUPI Lab",
+    "category": "Productivity"
+  }
+}

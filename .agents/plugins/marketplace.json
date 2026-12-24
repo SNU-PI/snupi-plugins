@@ -1,0 +1,44 @@
+{
+  "name": "SNUPI",
+  "interface": {
+    "displayName": "SNUPI"
+  },
+  "plugins": [
+    {
+      "name": "snupi-infra",
+      "source": {
+        "source": "local",
+        "path": "./plugins/snupi-infra"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "snupi-mlxp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/snupi-mlxp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "snupi-research",
+      "source": {
+        "source": "local",
+        "path": "./plugins/snupi-research"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "SNUPI Guide"
+  short_description: "Check SNUPI project storage limits and paths"
+  default_prompt: "Use $snupi-guide to refresh the guide and check project storage usage, limits and paths before downloading a dataset."
