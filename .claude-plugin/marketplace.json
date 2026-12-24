@@ -8,7 +8,7 @@
     {
       "name": "snupi-skills",
       "source": "./",
-      "description": "SNUPI Lab official agent skills: MLXP GPU reservation API bootstrap and research presentation slide generation (EN/KO)."
+      "description": "SNUPI Lab official agent skills: project storage guidance, MLXP GPU reservations and research presentations (EN/KO)."
     }
   ]
 }
