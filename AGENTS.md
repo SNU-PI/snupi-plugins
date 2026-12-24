@@ -1,6 +1,6 @@
 # SNUPI Lab Plugins Repository Guidance
 
-This repository is the private, lab-managed archive for SNUPI Lab's official agent skills.
+This repository is the public, lab-managed archive for SNUPI Lab's official agent skills.
 
 ## Scope
 
@@ -45,7 +45,7 @@ The repository `README.md` is the user-facing installation guide. Keep it focuse
 - Keep the marketplace name `SNUPI` and plugin ID `snupi-skills@SNUPI` stable for Claude Code and Codex.
 - Use GitHub directory URLs with `$skill-installer` for individual skills.
 - Use the pattern `https://github.com/SNU-PI/snupi-plugins/tree/main/skills/<skill-name>` for install URLs unless a skill is pinned to a release tag.
-- Mention that this repository is private and users must have GitHub access to `SNU-PI/snupi-plugins` before installing.
+- Mention GitHub access to the public `SNU-PI/snupi-plugins` repository and give conditional guidance for permission errors.
 - Do not add non-SNUPI public catalog language or unrelated installation paths.
 
 ## Verification before finishing

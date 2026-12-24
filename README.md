@@ -1,7 +1,7 @@
 # SNUPI Lab Agent Plugins
 
-SNUPI Lab distributes its official agent skills through the private
-`SNU-PI/snupi-plugins` repository. You need GitHub access before installing.
+To install SNUPI Lab's official agent skills from GitHub, you need access to
+the public `SNU-PI/snupi-plugins` repository.
 The repository rename preserves the `SNUPI` marketplace and the
 `snupi-skills@SNUPI` plugin ID.
 
@@ -14,9 +14,17 @@ The repository rename preserves the `SNUPI` marketplace and the
 | `snupi-presentation-slides-en` | Generate English SNUPI Lab research presentation decks with the lab HTML slide template and `slides-grab` workflow. |
 | `snupi-presentation-slides-ko` | Generate Korean SNUPI Lab research presentation decks with the lab HTML slide template and `slides-grab` workflow. |
 
+## Choose an installation method
+
+Use either the plugin or an individual skill installation for each agent.
+`snupi-guide` requires SNUPI CLI 1.3.5 or later. If you installed the skill
+with SNUPI CLI 1.3.5, it stays installed until you remove it.
+
 ## Install the plugin
 
-To install all skills together, use the commands for your agent.
+Use the commands below for one agent. To install the plugin for both Codex
+and Claude Code, run `bash scripts/install.sh` from the repository root.
+The script requires both CLIs.
 
 ### Claude Code
 
@@ -29,7 +37,7 @@ Run these commands in Claude Code.
 
 ### Codex
 
-Run these commands in a terminal. If Codex cannot discover the marketplace, use the individual skill URLs below.
+Run these commands in a terminal.
 
 ```sh
 codex plugin marketplace add SNU-PI/snupi-plugins
@@ -51,9 +59,8 @@ $skill-installer install https://github.com/SNU-PI/snupi-plugins/tree/main/skill
 
 ### SNUPI storage guide
 
-Install or update the SNUPI CLI before using `snupi-guide`. On every use the
-agent runs `snupi skill refresh snupi-guide` without a login. The CLI verifies
-the guide from `https://snupi-infra.snu.ac.kr:8443/skills/snupi-guide/` with
+On every use the agent runs `snupi skill refresh snupi-guide` without a login.
+The CLI verifies the guide from `https://snupi-infra.snu.ac.kr:8443/skills/snupi-guide/` with
 SHA-256 and caches it. If the CLI returns a verified offline copy, the agent
 reports the cached version and `offline_reason`. If refresh fails or returns
 an invalid result, the agent stops.
@@ -98,11 +105,11 @@ Using $snupi-presentation-slides-en skill, create an English research presentati
 Using $snupi-presentation-slides-ko skill, create a Korean seminar presentation deck from presentation_brief.md
 ```
 
-## Troubleshooting private repository access
+## Troubleshooting GitHub access
 
-If installation fails with a permission or not-found error, confirm your
-GitHub account has access to `SNU-PI/snupi-plugins` and authenticate locally
-before retrying.
+If installation fails with a permission or not-found error, check that you
+can reach `SNU-PI/snupi-plugins` on GitHub. If your environment requires
+authentication, sign in locally before retrying.
 
 ## Maintaining this repository
 

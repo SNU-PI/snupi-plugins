@@ -1,6 +1,6 @@
 {
   "name": "snupi-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "SNUPI Lab official agent skills for project storage, MLXP GPU reservations and research presentation slides in English and Korean.",
   "author": {
     "name": "SNUPI Lab"
