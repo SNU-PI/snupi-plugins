@@ -3,7 +3,7 @@
   "owner": {
     "name": "SNUPI Lab"
   },
-  "description": "SNUPI Lab internal plugin marketplace for official agent skills.",
+  "description": "SNUPI Lab official plugins.",
   "plugins": [
     {
       "name": "snupi-skills",
