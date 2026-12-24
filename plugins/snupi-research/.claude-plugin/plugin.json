@@ -1,0 +1,14 @@
+{
+  "name": "snupi-research",
+  "description": "Create English and Korean SNUPI Lab research presentations with the lab slide template.",
+  "author": {
+    "name": "SNUPI Lab"
+  },
+  "repository": "https://github.com/SNU-PI/snupi-plugins",
+  "keywords": [
+    "snupi",
+    "research",
+    "presentation-slides"
+  ],
+  "version": "1.0.0"
+}

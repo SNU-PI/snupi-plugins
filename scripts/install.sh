@@ -2,10 +2,12 @@
 
 set -e
 
-# Install codex plugin
 codex plugin marketplace add SNU-PI/snupi-plugins
-codex plugin add snupi-skills@SNUPI
+codex plugin add snupi-infra@SNUPI
+codex plugin add snupi-mlxp@SNUPI
+codex plugin add snupi-research@SNUPI
 
-# Install claude plugin
 claude plugin marketplace add SNU-PI/snupi-plugins
-claude plugin install snupi-skills@SNUPI
+claude plugin install snupi-infra@SNUPI
+claude plugin install snupi-mlxp@SNUPI
+claude plugin install snupi-research@SNUPI

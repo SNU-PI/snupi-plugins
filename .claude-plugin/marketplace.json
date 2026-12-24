@@ -6,9 +6,19 @@
   "description": "SNUPI Lab official plugins.",
   "plugins": [
     {
-      "name": "snupi-skills",
-      "source": "./",
-      "description": "SNUPI Lab official agent skills: project storage guidance, MLXP GPU reservations and research presentations (EN/KO)."
+      "name": "snupi-infra",
+      "source": "./plugins/snupi-infra",
+      "description": "Check SNUPI project storage usage, limits and paths before downloading or extracting datasets or starting training."
+    },
+    {
+      "name": "snupi-mlxp",
+      "source": "./plugins/snupi-mlxp",
+      "description": "Check availability and manage SNUPI MLXP GPU reservations."
+    },
+    {
+      "name": "snupi-research",
+      "source": "./plugins/snupi-research",
+      "description": "Create English and Korean SNUPI Lab research presentations with the lab slide template."
     }
   ]
 }

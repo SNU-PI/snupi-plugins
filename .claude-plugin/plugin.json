@@ -1,9 +1,0 @@
-{
-  "name": "snupi-skills",
-  "description": "SNUPI Lab official agent skills: project storage guidance, MLXP GPU reservations and research presentations (EN/KO).",
-  "author": {
-    "name": "SNUPI Lab"
-  },
-  "repository": "https://github.com/SNU-PI/snupi-plugins",
-  "keywords": ["snupi", "snupi-guide", "mlxp", "gpu-reservation", "presentation-slides"]
-}

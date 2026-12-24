@@ -1,0 +1,14 @@
+{
+  "name": "snupi-mlxp",
+  "description": "Check availability and manage SNUPI MLXP GPU reservations.",
+  "author": {
+    "name": "SNUPI Lab"
+  },
+  "repository": "https://github.com/SNU-PI/snupi-plugins",
+  "keywords": [
+    "snupi",
+    "mlxp",
+    "gpu-reservation"
+  ],
+  "version": "1.0.0"
+}
