@@ -12,12 +12,24 @@ The storage guide requires SNUPI CLI 1.3.5 or later. If you already have a stand
 
 ## 1. Register the marketplace
 
-Run the command for your agent once.
+Run the command for your agent once. If you already registered SNUPI, use the update instructions below.
 
 | Where | Command |
 | --- | --- |
 | In Claude Code | `/plugin marketplace add SNU-PI/snupi-plugins` |
 | In a terminal for Codex | `codex plugin marketplace add SNU-PI/snupi-plugins` |
+
+<details>
+<summary>Already registered SNUPI? Update the marketplace</summary>
+
+Skip registration. If you have the old `snupi-skills@SNUPI` plugin, remove it first to avoid duplicate skills. Run these commands in a terminal.
+
+| Agent | Remove the old plugin if installed | Refresh the marketplace |
+| --- | --- | --- |
+| Claude Code | `claude plugin uninstall snupi-skills@SNUPI` | `claude plugin marketplace update SNUPI` |
+| Codex | `codex plugin remove snupi-skills@SNUPI` | `codex plugin marketplace upgrade SNUPI` |
+
+</details>
 
 If you get a permission error, check access to the [public GitHub repository](https://github.com/SNU-PI/snupi-plugins) and sign in to GitHub if your environment requires it.
 
