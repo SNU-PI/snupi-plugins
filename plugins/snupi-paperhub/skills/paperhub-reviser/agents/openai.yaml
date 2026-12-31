@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Hub Reviser"
+  short_description: "Paper Hub 리뷰 주석·에이전트 검수 지적·외부 심사평을 사용자 확인 게이트를 거쳐 반영"
+  default_prompt: "Paper Hub 주석(paperhub feedback export)과 원시 팩(paperhub export-pack)을 신뢰 경계를 지켜 분석하고, 기계적 수정과 판단할 것(A/B)을 나누어 사용자 확인을 받은 뒤 로컬 .tex 수정 또는 rebuttal 스레드 편입(--dry-run 우선)을 진행해 주세요."

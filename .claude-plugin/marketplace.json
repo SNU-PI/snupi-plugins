@@ -19,6 +19,11 @@
       "name": "snupi-research",
       "source": "./plugins/snupi-research",
       "description": "Create English and Korean SNUPI Lab research presentations with the lab slide template."
+    },
+    {
+      "name": "snupi-paperhub",
+      "source": "./plugins/snupi-paperhub",
+      "description": "Paper Hub workflows for SNUPI Lab authors: register papers and sync Overleaf snapshots, read review briefings and verified build packs, and turn reviews into confirmed LaTeX edits."
     }
   ]
 }

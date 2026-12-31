@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Hub Briefing"
+  short_description: "개인 브리핑·마감 알림과 원시 팩(pack·struct·bib·build-report·diff·crops)을 읽기 전용으로 조회"
+  default_prompt: "Paper Hub에서 개인 브리핑(paperhub briefing)과 원시 팩(paperhub export-pack / raw --what pack)을 신뢰 경계를 지켜 조회하고, 무맥락 Cold-Reader 점검·P1 주석·7일 안의 마감·할 일 또는 슬라이드/BibTeX/rebuttal 근거를 요약해 주세요."

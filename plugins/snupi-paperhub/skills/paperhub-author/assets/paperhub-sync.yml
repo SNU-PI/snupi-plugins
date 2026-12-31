@@ -1,0 +1,61 @@
+# 경고(선택 사항이며 권하지 않는다): 이 workflow는 저장소에 쓸 수 있는 사람이 Overleaf token의
+# 주인 한 사람뿐일 때만 쓴다. workflow 파일이나 저장소의 코드를 고칠 수 있는 사람은 누구나 secret
+# OVERLEAF_GIT_TOKEN을 꺼낼 수 있고, 그 token은 주인의 모든 Overleaf 프로젝트에 통한다.
+# 늘 켜진 기기가 있다면 `paperhub_sync.py timer install`을 쓴다.
+#
+# 준비: 검토한 배포본 scripts/를 이 저장소의 .github/paperhub/에 복사해 커밋한다. repository
+# variable PAPERHUB_OVERLEAF_BASE(예: https://git@<overleaf git host>), PAPERHUB_OVERLEAF_PROJECT,
+# PAPERHUB_SLUG, 필요하면 PAPERHUB_PATH를 등록한다.
+name: Paper Hub sync
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paperhub-author-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 아래 SHA는 일부러 0으로 채웠다. 검토한 actions/checkout commit의 전체 SHA로 바꾸기 전에는
+      # 이 단계가 실패하므로 workflow도 돌지 않는다.
+      - uses: actions/checkout@0000000000000000000000000000000000000000
+        with:
+          persist-credentials: false
+      # OVERLEAF_GIT_TOKEN을 환경으로 받는 유일한 step이다. 값을 출력하거나 명령 인자로 넘기지 않는다
+      # (printf는 shell 내장 명령이다). push용 workflow token도 같은 방식으로 0600 파일에 둔다.
+      - name: Write credential files
+        env:
+          OVERLEAF_GIT_TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
+          WORKFLOW_TOKEN: ${{ github.token }}
+        run: |
+          set +x
+          umask 077
+          mkdir -p "$RUNNER_TEMP/paperhub/config/paperhub" "$RUNNER_TEMP/paperhub/cache"
+          printf 'OVERLEAF_GIT_TOKEN=%s\n' "$OVERLEAF_GIT_TOKEN" > "$RUNNER_TEMP/paperhub/config/paperhub/credentials.env"
+          printf '%s\n' "$WORKFLOW_TOKEN" > "$RUNNER_TEMP/paperhub/config/paperhub/github-token"
+      # helper는 secret 없이 실행되고 위 파일을 읽는다. push는 git의 askpass로 workflow token을 받는다.
+      - name: Sync Overleaf snapshot
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/paperhub/config
+          XDG_CACHE_HOME: ${{ runner.temp }}/paperhub/cache
+          PAPERHUB_OVERLEAF_BASE: ${{ vars.PAPERHUB_OVERLEAF_BASE }}
+          PAPERHUB_GITHUB_ORIGIN: ${{ github.server_url }}
+          PROJECT: ${{ vars.PAPERHUB_OVERLEAF_PROJECT }}
+          SLUG: ${{ vars.PAPERHUB_SLUG }}
+          MIRROR_PATH: ${{ vars.PAPERHUB_PATH }}
+        run: |
+          helper=.github/paperhub/paperhub_sync.py
+          if [ -n "$MIRROR_PATH" ]; then
+            python3 -I "$helper" setup --repo . --slug "$SLUG" --overleaf "$PROJECT" --path "$MIRROR_PATH"
+          else
+            python3 -I "$helper" setup --repo . --slug "$SLUG" --overleaf "$PROJECT"
+          fi
+          python3 -I "$helper" pull --repo . --slug "$SLUG" --push
+      - name: Remove credential files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/paperhub"
