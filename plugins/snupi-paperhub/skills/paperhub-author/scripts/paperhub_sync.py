@@ -1094,6 +1094,15 @@ def sync_one(repo, dest, url, auth, auth_args, branch, paper, args, ask, path, s
             cache,
             "-c",
             "credential.helper=",
+            # Work around Git 2.54–2.56 http.c underflow when 401 reauth is followed by 429 with
+            # http.maxRetries=0 (`--rate_limit_retries` wraps 0 -> -1 and loops); 1 exits without
+            # looping on affected Git and stays non-sleeping on patched Git.
+            "-c",
+            "http.maxRetries=1",
+            "-c",
+            "http.retryAfter=0",
+            "-c",
+            "http.maxRetryTime=0",
             "fetch",
             "--no-tags",
             "--no-recurse-submodules",
@@ -1103,7 +1112,9 @@ def sync_one(repo, dest, url, auth, auth_args, branch, paper, args, ask, path, s
             check=False,
         )
         if result.returncode:
-            if re.search(rb"(?:HTTP[^\n]{0,40}|error: )429\b", result.stderr, re.I):
+            if re.search(
+                rb"(?:(?:HTTP[^\n]{0,40}|error: )429\b|rate limited by\b|http\.maxRetryTime\b)", result.stderr, re.I
+            ):
                 until.write_text(str(int(time.time()) + 600))
                 print("Overleaf 요청 제한으로 다음 주기에 재시도합니다.", file=sys.stderr)
                 return {"slug": slug, "status": "rate-limited", "changed_files": []}
