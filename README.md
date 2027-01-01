@@ -13,6 +13,8 @@ The storage guide requires SNUPI CLI 1.3.5 or later. If you already have a stand
 
 In `snupi-paperhub`, Briefing gives you a read-only view of review deadlines and verified build packs. Reviser asks for confirmation before editing LaTeX.
 
+If you already installed the private `snupi-research-toolkit` through `SNU-PI/marketplace` or `link.sh`, you already have `paperhub-author`, `paperhub-briefing` and `paperhub-reviser`. Skip `snupi-paperhub@SNUPI` to avoid duplicate skills. Without the toolkit, install `snupi-paperhub@SNUPI` directly from `SNU-PI/snupi-plugins`.
+
 ## 1. Register the marketplace
 
 Run the command for your agent once. If you already registered SNUPI, use the update instructions below.
