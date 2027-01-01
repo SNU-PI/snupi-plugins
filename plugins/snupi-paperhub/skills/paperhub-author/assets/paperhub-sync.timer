@@ -1,0 +1,9 @@
+[Unit]
+Description=Paper Hub 원고 동기화
+
+[Timer]
+OnActiveSec=30min
+OnUnitInactiveSec=30min
+
+[Install]
+WantedBy=timers.target

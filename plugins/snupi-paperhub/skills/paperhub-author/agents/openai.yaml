@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Hub Author"
+  short_description: "논문 저장소 연결과 등록 신청, Overleaf 원고 동기화, 피드백 확인"
+  default_prompt: "현재 논문 저장소를 paperhub doctor로 점검하고, 등록 신청이나 파일 변경은 먼저 내 확인을 받은 뒤 paperhub up으로 진행해 주세요. 로그인과 키 입력은 내 터미널에서 직접 하도록 안내해 주세요."

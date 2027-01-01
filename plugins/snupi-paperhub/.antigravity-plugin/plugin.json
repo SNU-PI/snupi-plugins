@@ -1,0 +1,9 @@
+{
+  "name": "snupi-paperhub",
+  "description": "Paper Hub workflows for SNUPI Lab authors: register papers and sync Overleaf snapshots, read review briefings and verified build packs, and turn reviews into confirmed LaTeX edits.",
+  "author": {
+    "name": "SNUPI Lab"
+  },
+  "repository": "https://github.com/SNU-PI/snupi-plugins",
+  "version": "1.2.0"
+}

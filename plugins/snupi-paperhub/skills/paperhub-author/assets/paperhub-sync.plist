@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>Label</key><string>paperhub-sync</string>
+  <key>ProgramArguments</key><array>
+    <string>/absolute/path/to/paperhub_sync.py</string><string>pull</string>
+    <string>--repo</string><string>/absolute/path/to/clone</string><string>--all</string><string>--push</string>
+  </array>
+  <key>StartInterval</key><integer>1800</integer>
+</dict></plist>

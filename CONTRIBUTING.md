@@ -19,9 +19,19 @@ Ask for missing units. Describe what the figure shows in one sentence.
 
 Optional resources include `agents/openai.yaml` for display settings, `references/` for background, `scripts/` for tools and `assets/` for templates.
 
-Each bundle needs `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` in its own directory. Use the same name and version in both. Bump both versions when updating a bundle.
+Each bundle needs `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` in its own directory. If a bundle also includes `.antigravity-plugin/plugin.json`, keep the name and version in sync across all manifests and bump them together when updating a bundle.
 
 For a **new bundle**, use [snupi-research](plugins/snupi-research/) as a model. Register the name and `./plugins/<bundle>` path in the [Claude Code](.claude-plugin/marketplace.json) and [Codex](.agents/plugins/marketplace.json) catalogs. Add the bundle to [the installer](scripts/install.sh) and the README commands.
+
+## Syncing snupi-paperhub
+
+`plugins/snupi-paperhub` is mirrored from `snupi-paper-hub/skills/`. Edit the skills there, then run the sync script from `snupi-research-toolkit`:
+
+```bash
+python3 scripts/sync-paperhub-skills.py --plugins-repo <path-to-snupi-plugins>
+```
+
+The script rejects non-loopback IP addresses, private hostnames and secrets, and keeps each `SKILL.md` under 24 KB. Paper Hub stays org-neutral so it can be distributed as standalone open source. `snupi-plugins` and `snupi-cli` own SNUPI Lab distribution.
 
 ## Open a pull request
 

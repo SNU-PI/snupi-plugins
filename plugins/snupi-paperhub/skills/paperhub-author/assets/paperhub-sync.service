@@ -1,0 +1,3 @@
+[Service]
+Type=oneshot
+ExecStart=/absolute/path/to/paperhub_sync.py pull --repo /absolute/path/to/clone --all --push
